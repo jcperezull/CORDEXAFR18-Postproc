@@ -3,7 +3,7 @@
    contact = "gotaull@ull.edu.es",
    Conventions = "CF-1.11",
    domain_id = "AFR-18",	
-   domain = "Africa",
+   att_domain = "Africa",
    driving_experiment_id   = "historical",
    driving_experiment      = "all-forcing simulation of the recent past",
    driving_institution_id  = "Max Planck Institute for Meteorology",
@@ -20,7 +20,6 @@
    source_id = "WRF461U",
    source_type = "ARCM",
    version = "v20240806",
-   title = "CORDEX-CMIP6 regional climate simulation over Africa"
    version_realization = "v1-r1",
    references = "https://cordex.org/experiment-guidelines/cordex-cmip6/",
    comment = "These are results of 1-nest approach, ERA-5 driven (directly downscaled) simulation for AFR-16 domain.The simulations were carried out on the TeideHPC nodes of the supercomputing centre at the Instituto de Energias Renovables de Tenerife (ITER).",
@@ -47,7 +46,7 @@
    tetot = '2101-01-01_00:00:00',         	! end of the main time vector, do not change
 /
 &static_fields
-   PnFnGeo = '/disk/barbusano/barbusano2/Projects/AFR-CORDEX/Utils/Postproc/CORDEXAFR18-Postproc/geo_em.d01.nc',
+   PnFnGeo = '/home/jcperez/data/WRF4G_rocky/repository/domains/CORDEXAFR-18/geo_em.d01.nc',
    projection = 'ROT', !'LCC'   
 /
 &tool_config
