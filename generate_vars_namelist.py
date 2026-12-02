@@ -27,13 +27,20 @@ URL_FALLBACK = "https://raw.githubusercontent.com/impetus4change/T32-CPRCM/refs/
 REQUEST = Path("data-request.csv")
 REQUEST_FALLBACK = Path("data-request_backup.csv")
 WRF = Path("CORDEX_CMIP6_variables.csv")
-FILETYPE = "s"  # s=wrfout; p=wrfpress; x=wrfxtrm
+
+## Modified to account for variables recorded in pressure levels. JC 11/26
+##FILETYPE = "s"  # s=wrfout; p=wrfpress; x=wrfxtrm
+
+# Available pressure levels in wrfpress files (hPa)
+WRFPRESS_LEVELS = [1000, 925, 850, 750, 700, 600,
+                  500, 400, 300, 250, 200]
+
 
 FREQ = {
     "fx":  ("timefx",  "cmfx"),
     "1hr": ("time1hr", "cm1hr"),
     "3hr": ("time3hr", "cm3hr"),
-    "6hr": ("time6hlsr", "cm6hr"),
+    "6hr": ("time6hr", "cm6hr"),
     "day": ("timeDay", "cmDay"),
     "mon": ("timeMon", "cmMon"),
     "sea": ("timeSea", "cmSea"),
@@ -41,6 +48,27 @@ FREQ = {
 
 PRIORITIES = {"CORE", "TIER1", "TIER2"}
 
+## JC. New function to determine the input file type (wrfout, wrfpress)
+def get_filetype(var, plevel):
+    # Maximum and minimum surface temperature
+    if "tasmax" in var or "tasmin" in var:
+        return "s"
+
+    # Variables available in wrfpress files
+    elif (
+        str(plevel) != "-999"
+        and "wa" not in var
+        and str(plevel) in map(str, WRFPRESS_LEVELS)
+    ):
+        return "p"
+
+    # Aerosol optical depth
+    elif var == "od550aer":
+        return "p"
+
+    # Standard wrfout files
+    else:
+        return "s"
 
 def read_csv(path, key, required):
     with open(path, encoding="utf-8-sig", newline="") as f:
@@ -85,6 +113,8 @@ def create_metadata(var, request, wrf):
         return None
 
     height, plevel = levels(var)
+    ## JC Adding support for "p" files
+    filetype = get_filetype(var, plevel)
 
     result = {
         "var_wrf": f'"{wrf_rows[0]["WRF variable"]}"',
@@ -97,7 +127,8 @@ def create_metadata(var, request, wrf):
         "height": height,
         "plevel": plevel,
         "positive": f'"{rows[0]["positive"]}"',
-        "filetype": f'"{FILETYPE}"',
+        "filetype": f'"{filetype}"',
+        ##"filetype": f'"{FILETYPE}"',
         "var_comm": f'"{rows[0]["comment"]}"',
     }
 
