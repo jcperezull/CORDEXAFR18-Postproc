@@ -17,6 +17,9 @@ DIR_IN=$5    # Input directory (wrfout and wrfpress files)
 DIR_OUT=$6   # Output directory (where pCMORizer.exe builds output tree)
 FREQ_FILTER=${7:-} # Output frequency (optional)
 
+MAX_PARALLEL=96  # Number of processes to be launched concurrently. Should be 
+                # changed when launched in a differente architecture
+
 source /disk/tilo/tilo0/WRF4G/WRF4Gversions/WRFV4.6.1.1/load_dist_intel.sh
 
 # 1. Validación básica de presencia de argumentos
@@ -114,8 +117,12 @@ while IFS=, read -r task_id pid; do
   fi
 done < "$PID_FILE"
 
+END_TIME=$(date +%s)
 echo "ARRAY_JOBID=$ARRAY_JOBID"
 echo "FAIL_COUNT=$FAIL_COUNT"
+echo "Start_time=$START_TIME"
+echo "End_time=$END_TIME"
+
 
 # Equivalente a afterany: se ejecuta siempre cuando terminen todas
 bash delete_temp_files.sh "$CSV_FILE" "$manifest" "false" "$ARRAY_JOBID"
