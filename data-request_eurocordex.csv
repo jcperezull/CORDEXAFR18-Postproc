@@ -103,8 +103,7 @@ hfss,day,W m-2,Surface Upward Sensible Heat Flux,surface_upward_sensible_heat_fl
 hfss,1hr,W m-2,Surface Upward Sensible Heat Flux,surface_upward_sensible_heat_flux,TIER1,,area: time: mean,area: areacella,longitude latitude time,real,up,,,,
 hfso,mon,W m-2,Surface Downeard Ground Heat Flux,surface_downward_ground_heat_flux,TIER2,area: time: mean,area: areacella,longitude latitude time,real,up,,,,
 hfso,day,W m-2,Surface Downeard Ground Heat Flux,surface_downward_ground_heat_flux,TIER2,,area: time: mean,area: areacella,longitude latitude time,real,up,,,,
-hfso,1hr,W m-2,Surface Downeard Ground Heat Flux,surive inhibition
-	    ! CONSIDER GRID STAGGface_downward_ground_heat_flux,TIER2,,area: time: mean,area: areacella,longitude latitude time,real,up,,,,
+hfso,1hr,W m-2,Surface Downeard Ground Heat Flux,surface_downward_ground_heat_flux,TIER2,,area: time: mean,area: areacella,longitude latitude time,real,up,,,,
 mrfso,mon,kg m-2,Soil Frozen Water Content,soil_frozen_water_content,TIER1,"The mass of frozen water per unit area summed over all soil layers. Reported as missing for grid cells with no land.",area: mean where land time: mean,area: areacella,longitude latitude time,real,,,,,
 mrfso,day,kg m-2,Soil Frozen Water Content,soil_frozen_water_content,TIER1,"The mass of frozen water per unit area summed over all soil layers. Reported as missing for grid cells with no land.",area: mean where land time: mean,area: areacella,longitude latitude time,real,,,,,
 mrfso,6hr,kg m-2,Soil Frozen Water Content,soil_frozen_water_content,TIER1,"The mass of frozen water per unit area summed over all soil layers. Reported as missing for grid cells with no land.",area: mean where land time: point,area: areacella,longitude latitude time1,real,,,,,
