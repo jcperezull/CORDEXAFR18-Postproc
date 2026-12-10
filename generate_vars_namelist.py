@@ -23,7 +23,7 @@ import csv, sys, urllib.request
 from pathlib import Path
 
 URL = "https://raw.githubusercontent.com/WCRP-CORDEX/data-request-table/refs/heads/main/cmor-table/datasets.csv"
-URL_FALLBACK = "https://raw.githubusercontent.com/impetus4change/T32-CPRCM/refs/heads/main/data-request-fpsurbrcc.csv"
+#URL_FALLBACK = "https://raw.githubusercontent.com/impetus4change/T32-CPRCM/refs/heads/main/data-request-fpsurbrcc.csv"
 REQUEST = Path("data-request.csv")
 REQUEST_FALLBACK = Path("data-request_backup.csv")
 WRF = Path("CORDEX_CMIP6_variables.csv")
