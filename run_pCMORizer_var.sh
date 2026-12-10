@@ -90,6 +90,8 @@ cd ${dir_work}/${VARNAME}
 
 # Adapt general namelist for the seleted variabels
 cp -f ${dir_home}/runctrl.current.nml_template_${DOM}_${PROJECT} ${dir_work}/${VARNAME}/runctrl.current.nml_${DOM}
+cp -f ${dir_home}/data-request_eurocordex.csv ${dir_work}/${VARNAME}/data-request.csv
+
 # Replace output directory in namelist
 # Changing field separator to | en case of /
 sed -i "s|DirOutputPostProRoot.*|DirOutputPostProRoot = '${DIR_OUT_ROOT}'|g" runctrl.current.nml_${DOM}
