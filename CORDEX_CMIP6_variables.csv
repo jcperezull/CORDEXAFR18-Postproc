@@ -54,29 +54,21 @@ ta100,-999,K,i,Air Temperature,air_temperature,x,x,x,,x,TIER 2
 ta70,-999,K,i,Air Temperature,air_temperature,x,x,x,,x,TIER 2
 ta50,-999,K,i,Air Temperature,air_temperature,x,x,x,,x,TIER 2
 ta30,-999,K,i,Air Temperature,air_temperature,x,x,x,,x,TIER 2
-ta20,-999,K,i,Air Temperature,air_temperature,x,x,x,,x,TIER 2
-ta10,-999,K,i,Air Temperature,air_temperature,x,x,x,,x,TIER 2
 hus150,-999,1,i,Specific Humidity,specific_humidity,x,x,x,,x,TIER 2
 hus100,-999,1,i,Specific Humidity,specific_humidity,x,x,x,,x,TIER 2
 hus70,-999,1,i,Specific Humidity,specific_humidity,x,x,x,,x,TIER 2
 hus50,-999,1,i,Specific Humidity,specific_humidity,x,x,x,,x,TIER 2
 hus30,-999,1,i,Specific Humidity,specific_humidity,x,x,x,,x,TIER 2
-hus20,-999,1,i,Specific Humidity,specific_humidity,x,x,x,,x,TIER 2
-hus10,-999,1,i,Specific Humidity,specific_humidity,x,x,x,,x,TIER 2
 zg150,-999,m,i,Geopotential Height,geopotential_height,x,x,x,,x,TIER 2
 zg100,-999,m,i,Geopotential Height,geopotential_height,x,x,x,,x,TIER 2
 zg70,-999,m,i,Geopotential Height,geopotential_height,x,x,x,,x,TIER 2
 zg50,-999,m,i,Geopotential Height,geopotential_height,x,x,x,,x,TIER 2
 zg30,-999,m,i,Geopotential Height,geopotential_height,x,x,x,,x,TIER 2
-zg20,-999,m,i,Geopotential Height,geopotential_height,x,x,x,,x,TIER 2
-zg10,-999,m,i,Geopotential Height,geopotential_height,x,x,x,,x,TIER 2
 wa150,-999,m s-1,i,Upward Air Velocity,upward_air_velocity,x,x,x,,x,TIER 2
 wa100,-999,m s-1,i,Upward Air Velocity,upward_air_velocity,x,x,x,,x,TIER 2
 wa70,-999,m s-1,i,Upward Air Velocity,upward_air_velocity,x,x,x,,x,TIER 2
 wa50,-999,m s-1,i,Upward Air Velocity,upward_air_velocity,x,x,x,,x,TIER 2
 wa30,-999,m s-1,i,Upward Air Velocity,upward_air_velocity,x,x,x,,x,TIER 2
-wa20,-999,m s-1,i,Upward Air Velocity,upward_air_velocity,x,x,x,,x,TIER 2
-wa10,-999,m s-1,i,Upward Air Velocity,upward_air_velocity,x,x,x,,x,TIER 2
 ua750,-999,m s-1,i,Eastward Wind,eastward_wind,x,x,x,,x,TIER 2
 va750,-999,m s-1,i,Northward Wind,northward_wind,x,x,x,,x,TIER 2
 ta750,-999,K,i,Air Temperature,air_temperature,x,x,x,,x,TIER 2
