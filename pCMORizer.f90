@@ -373,8 +373,13 @@ REAL, DIMENSION(:), ALLOCATABLE :: DZS ! soil layer thickness may vary from simu
 REAL, DIMENSION(4) :: DZShc = (/0.1, 0.3, 0.6, 1.0/)
 
 ! pressure levels [Pa]; Shorter set: REAL, DIMENSION(6) :: pout = (/100000.,92500.,85000.,70000.,50000.,20000./)
-INTEGER, PARAMETER :: num_levels = 6
-REAL, DIMENSION(num_levels) :: pout = (/1000.,925.,850.,700.,500.,200./)
+!!!!! JC Modifying plevels generated in wrf
+!!INTEGER, PARAMETER :: num_levels = 6
+!!REAL, DIMENSION(num_levels) :: pout = (/1000.,925.,850.,700.,500.,200./)
+
+INTEGER, PARAMETER :: num_levels = 11
+REAL, DIMENSION(num_levels) :: pout = (/1000.,925.,850.,750.,700.,600.,500.,400.,300.,250.,200./)
+!! End JC
 
 ! bucket system
 INTEGER, DIMENSION(:,:,:), ALLOCATABLE :: &
@@ -593,7 +598,7 @@ ALLOCATE ( fnNMLvar(1) )
 fnNMLvar(1) = "runctrl.vars.nml" 
 
 !-------------------------------------------------------------------------------
- DO ifrq = 7, 7, 7 ! 1hr
+ DO ifrq = 7, 7, 1 ! 1hr
 
   PRINT *, "============================================================"
   PRINT *, "freq = ", frequency(ifrq)
