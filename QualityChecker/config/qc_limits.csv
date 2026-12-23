@@ -1,0 +1,15 @@
+variable,units,min,max
+tas,K,180,340
+tasmin,K,180,340
+tasmax,K,180,340
+hurs,%,0,100
+huss,1,0,0.06
+pr,kg m-2 s-1,0,
+prc,kg m-2 s-1,0,
+prsn,kg m-2 s-1,0,
+ps,Pa,30000,110000
+sfcWind,m s-1,0,120
+clt,%,0,100
+sftlf,%,0,100
+rsds,W m-2,0,1500
+zmla,m,0,10000
