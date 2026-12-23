@@ -1,44 +1,283 @@
-# CORDEX QC 1.0
 
-Herramienta de solo lectura para resultados organizados como BASE/frecuencia/variable/versión/*.nc. Python 3.9+. El CSV original se conserva sin modificar; revisar sus líneas dañadas antes de usar QC1. Los límites adicionales son orientativos, no oficiales.
+# CORDEX Quality Checker
 
-## Instalación
+## Description
+
+`cordex_qc.py` is a Python tool designed to perform quality control (QC) of post-processed regional climate simulations following the CORDEX-CMIP6 framework.
+
+The tool verifies the availability, integrity, temporal consistency and physical characteristics of NetCDF files generated during post-processing.
+
+Its main features are:
+
+- Verification of expected variables according to the CORDEX data request.
+- Detection of missing, empty and duplicated NetCDF files.
+- Validation of metadata and temporal consistency.
+- Physical consistency checks using sampling or full data analysis.
+- Generation of quality control reports in JSON format.
+- Combined analysis of hourly (`1hr`) and daily (`day`) frequencies.
+- Automatic generation of a CSV file containing variables that need to be reprocessed.
+- Parallel processing and memory-controlled data reading.
+
+The application does not require a database or an internet connection. Each execution independently analyses the requested files.
+
+## Requirements
+
+- Python >= 3.9
+- NumPy
+- netCDF4
+
+Install the required Python packages:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
 pip install -r requirements.txt
-python -m unittest discover -s tests -v
 ```
 
-QC0 no necesita dependencias externas.
-
-## Ejecución
+Alternatively:
 
 ```bash
-python cordex_qc.py --base /ruta/output --frequency 1hr --start 1970-01 --end 2014-12 --level 0 --report reports/1hr_qc0.json
-python cordex_qc.py --base /ruta/output --frequency 1hr --start 1970-01 --end 2014-12 --level 1 --report reports/1hr_qc1.json
-python cordex_qc.py --base /ruta/output --frequency 1hr --start 1970-01 --end 2014-12 --level 2 --workers 2 --no-escalate --report reports/1hr_qc2.json
-python cordex_qc.py --base /ruta/output --frequency fx --level 2 --report reports/fx.json
+pip install numpy netCDF4
 ```
 
-- QC0: un fichero por mes (fx: uno por variable), nombres con sufijo YYYYMM[DD[HH[MM]]][-fecha].nc, detección de ausencia, duplicados, cero bytes. No admite ficheros que abarquen varios meses ni intervalos que terminen en el mes siguiente; adaptar `file_month` si esa es la convención real.
-- QC1: apertura, variable, atributos, coordenadas aproximadas, tiempo (cantidad, paso y mes), referencia a bounds. No es un validador CF/CORDEX completo; no comprueba valores de bounds ni todos los atributos ni equivalencia semántica de dimensiones/unidades. Meses completos únicamente.
-- QC2: 8/5/3 instantes estratificados para 1hr/6hr/day, todos para mon/fx; tiles espaciales según chunking cuando es posible. Estadísticos en línea y límites. Ante anomalías físicas, escala a lectura completa salvo `--no-escalate`. No incluye aún comparación entre variables, series de puntos ni auditoría aleatoria de QC3. QC3 manual con `--level 3` recorre todos los datos.
-- SQLite: caché por ruta, tamaño, mtime, configuración y nivel; no se reutiliza entre niveles. `--force` ignora caché. Mantener DB en almacenamiento local fiable, no compartir entre trabajos; solo el proceso principal escribe. El informe JSON incluye los meses y estados, muestras y anomalías. WARNING no provoca salida 1; ERROR/MISSING/DUPLICATE/PENDING sí. El código 2 indica argumentos inválidos.
-- `--min-age 300` (por defecto) evita archivos recién modificados; no garantiza que estén cerrados. Ejecutar sobre meses finalizados. Se verifica tamaño y mtime después de la lectura. `--block-mb 32` es un presupuesto orientativo de arrays de trabajo, no límite de RSS ni de caché HDF5. `--samples` modifica número de instantes. `--version`, `--csv`, `--limits`, `--db` permiten personalizar rutas.
-- Campos constantes o completamente enmascarados pueden ser legítimos; se marcan como advertencias. NaN no enmascarados e infinitos son errores. Límites no configurados no se inventan; límites se omiten cuando unidades no coinciden. El muestreo no prueba integridad total y el coste real depende de compresión y chunking.
+## Directory structure
 
-## SLURM
+The tool assumes the following CORDEX output directory structure:
 
-Desde la raíz del proyecto con el entorno activado:
+```text
+BASE_DIRECTORY/
+├── 1hr/
+│   ├── tas/
+│   │   └── v20240806/
+│   │       └── tas_*.nc
+│   └── pr/
+│       └── v20240806/
+│           └── pr_*.nc
+├── day/
+│   ├── tas/
+│   │   └── v20240806/
+│   │       └── tas_*.nc
+│   └── pr/
+│       └── v20240806/
+│           └── pr_*.nc
+├── 6hr/
+├── mon/
+└── fx/
+```
+
+For time-dependent variables, each NetCDF file is expected to contain the results corresponding to one month.
+
+## Configuration files
+
+### Variables configuration
+
+The CSV file containing the requested variables and their metadata can be specified using the `--csv` argument.
+
+The CORDEX-CMIP6 data request (`data-request.csv` or `datasets.csv`) can be used, provided that it contains the required columns.
+
+Mandatory columns:
+
+- `out_name`
+- `frequency`
+
+Additional metadata, when available:
+
+- `units`
+- `cell_methods`
+- `valid_min`
+- `valid_max`
+- `ok_min_mean_abs`
+- `ok_max_mean_abs`
+
+The default configuration file is `config/variables.csv`, relative to the script directory.
+
+### Physical limits
+
+The optional file `config/qc_limits.csv` defines additional physical limits for the variables.
+
+Its structure is:
+
+```csv
+variable,units,min,max
+```
+
+An alternative file can be specified using `--limits`.
+
+Physical range checks are disabled when the NetCDF units do not match the expected units.
+
+## Quality control levels
+
+| Level | Description |
+|---|---|
+| 0 | Verification of file availability, file size and duplicates. |
+| 1 | Level 0 plus metadata and temporal consistency checks. |
+| 2 | Level 1 plus physical consistency checks using sampling, with automatic escalation to full analysis when physical anomalies are detected. |
+| 3 | Level 1 plus full physical analysis of all data values. |
+
+Level 2 is recommended for large regional climate simulations because it provides a balance between quality control coverage and computational cost.
+
+Direct comparisons of `standard_name`, `long_name`, `cell_methods` and spatial coordinates against the CSV metadata are disabled in this version. The temporal coordinate is still validated.
+
+## Usage
+
+### 1. Analyse a single frequency
 
 ```bash
-sbatch jobs/run_qc.slurm --base /ruta/output --frequency 1hr --start 2000-01 --end 2000-12 --level 2 --no-escalate --report reports/1hr_2000.json
+python cordex_qc.py \
+    --base /path/to/CORDEX/output \
+    --csv datasets.csv \
+    --frequency 1hr \
+    --start 1961-01 \
+    --end 1961-12 \
+    --level 2
 ```
 
-Ajustar partición, tiempo, memoria y rutas según el HPC. Probar primero 1-2 procesos y un mes; medir antes de aumentar concurrencia NFS. No ejecutar trabajos simultáneos con el mismo informe o DB.
+Supported individual frequencies:
 
-## Pruebas
+- `1hr`
+- `6hr`
+- `day`
+- `mon`
+- `fx`
 
-En el entorno de creación pasaron las pruebas de fechas y QC0. La prueba sintética de QC3 quedó omitida porque netCDF4 no estaba instalado y no se pudo descargar. Ejecutarla en el HPC antes de utilizar QC1–QC3 en producción.
+Start and end dates are inclusive and must follow the `YYYY-MM` format. They are not required for fixed fields (`fx`).
+
+### 2. Analyse hourly and daily frequencies
+
+```bash
+python cordex_qc.py \
+    --base /path/to/CORDEX/output \
+    --csv datasets.csv \
+    --frequency 1hr day \
+    --start 1961-01 \
+    --end 1961-12 \
+    --level 2 \
+    --report qc_report.json
+```
+
+Both frequencies are processed sequentially and their results are included in a single JSON report.
+
+### 3. Generate a CSV file for reprocessing
+
+```bash
+python cordex_qc.py \
+    --base /path/to/CORDEX/output \
+    --csv datasets.csv \
+    --frequency 1hr day \
+    --start 1961-01 \
+    --end 1961-12 \
+    --level 2 \
+    --report qc_report.json \
+    --original-csv CORDEX_CMIP6_variables.csv \
+    --reprocess-csv CORDEX_CMIP6_variables_reprocess.csv
+```
+
+This execution generates:
+
+- A complete quality control report in JSON format.
+- A filtered CSV file containing variables with at least one `ERROR` or `MISSING` status at either frequency.
+
+The generated CSV preserves the columns, metadata and row order of the original CSV file.
+
+Variables with only `WARNING` status are not included.
+
+## Command-line arguments
+
+| Argument | Description | Default |
+|---|---|---|
+| `--base` | CORDEX output base directory | Required |
+| `--frequency` | Single frequency or `1hr day` | Required |
+| `--csv` | CORDEX variables and metadata CSV | `config/variables.csv` |
+| `--start` | Initial month (YYYY-MM) | - |
+| `--end` | Final month (YYYY-MM) | - |
+| `--level` | Quality control level (0-3) | `2` |
+| `--version` | CORDEX version directory | `v20240806` |
+| `--limits` | Physical limits CSV | `config/qc_limits.csv` |
+| `--workers` | Number of parallel worker processes | `1` |
+| `--samples` | Number of temporal samples in level 2 | Frequency-dependent |
+| `--block-mb` | Target working-memory budget for data blocks (MB) | `32` |
+| `--min-age` | Minimum file age in seconds | `300` |
+| `--no-escalate` | Disable automatic escalation to full analysis | Disabled |
+| `--report` | Output JSON report | `qc_report.json` |
+| `--original-csv` | Original CSV used for reprocessing selection | Value of `--csv` |
+| `--reprocess-csv` | Generate a filtered CSV (requires `1hr day`) | Disabled |
+
+The complete list of available arguments can be displayed using:
+
+```bash
+python cordex_qc.py --help
+```
+
+## Output report
+
+For each variable, frequency and period, the JSON report includes:
+
+- Variable name.
+- Frequency.
+- Month.
+- NetCDF file path.
+- Quality control status.
+- Detected issues.
+- Calculated statistics, depending on the selected QC level.
+
+### Quality control status
+
+| Status | Description |
+|---|---|
+| `OK` | All executed checks passed. |
+| `WARNING` | Potential anomalies requiring further inspection. |
+| `ERROR` | Critical problems detected. |
+| `MISSING` | Expected NetCDF file not found. |
+| `DUPLICATE` | Multiple NetCDF files found for the same variable and period. |
+| `PENDING` | Recently modified files or files modified during analysis. |
+
+### Physical statistics
+
+For quality control levels 2 and 3, the report may include:
+
+- Minimum and maximum values.
+- Mean and standard deviation.
+- Number of valid and masked values.
+- Number of NaN and infinite values.
+- Percentage of missing values.
+- Number of values outside the configured physical limits.
+- Fraction of the dataset analysed.
+- Selected temporal sample indices.
+- Analysis mode (`sample` or `full`).
+
+## Performance considerations
+
+For large CORDEX simulations, the recommended starting configuration is:
+
+```bash
+--level 2 --workers 2 --block-mb 32
+```
+
+By default, level 2 selects:
+
+- 8 temporal samples for hourly variables (`1hr`).
+- 5 temporal samples for six-hourly variables (`6hr`).
+- 3 temporal samples for daily variables (`day`).
+
+If physical anomalies are detected during sampling, the program automatically performs a full analysis of the corresponding variable and file.
+
+This behaviour can be disabled using:
+
+```bash
+--no-escalate
+```
+
+The program reads NetCDF data in blocks to reduce memory consumption. The number of workers should be adjusted according to the available memory, CPU resources and shared filesystem performance.
+
+Since no database or persistent cache is used, files are analysed again during every execution.
+
+## Exit codes
+
+| Code | Description |
+|---|---|
+| 0 | Execution completed without errors, missing, duplicated or pending files. Warnings may be present. |
+| 1 | Errors, missing, duplicated or pending files were detected. |
+| 2 | Invalid arguments, configuration errors or report generation errors. |
+
+## Version
+
+Current version: **1.2.0**
+
